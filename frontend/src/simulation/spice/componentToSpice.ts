@@ -85,6 +85,52 @@ function round3(v: number): number {
   return Math.round(v * 1000) / 1000;
 }
 
+// ── Relays: pull-in and drop-out ─────────────────────────────────────────
+// ngspice SW closes at Vt + Vh and opens at Vt - Vh. With Vt = 0.6 and
+// Vh = 0.15 of the nominal coil voltage a relay's contacts close at 75 % of
+// it and, within a time-domain run, open again below 45 %. 75 % is the
+// Songle SRD-05VDC-SL-C's must-operate maximum, the voltage at which every
+// relay is guaranteed to close (Omron: apply that percentage or more to make
+// sure it operates); 45 % is above its guaranteed 10 % release.
+const RELAY_SW_VT = 0.6;
+const RELAY_SW_VH = 0.15;
+/** The fraction of its nominal coil voltage at which a relay pulls in. The
+ *  circuit check warns about a coil fed below it (velxio/velxio-prod#108). */
+export const RELAY_PULL_IN_FRACTION = RELAY_SW_VT + RELAY_SW_VH;
+
+/** The KS2E-M-DC5 has no coil_voltage field: its coil is the 5 V of its name. */
+const KS2E_COIL_VOLTS = 5;
+
+/** A relay part's coil, as the circuit check needs it. */
+export interface RelayCoil {
+  /** The coil's two pins. */
+  coil: [string, string];
+  /** Each group of contact pins the armature switches among; galvanically
+   *  isolated from the coil and from each other. */
+  contacts: string[][];
+  /** The property holding the nominal coil voltage, when the part has one. */
+  voltageField?: string;
+  /** The nominal coil voltage when no field sets it (and the field's default). */
+  volts: number;
+}
+
+const RELAY_COILS: Record<string, RelayCoil> = {
+  relay: { coil: ['COIL+', 'COIL-'], contacts: [['COM', 'NO', 'NC']], voltageField: 'coil_voltage', volts: 5 },
+  'ks2e-m-dc5': {
+    coil: ['COIL1', 'COIL2'],
+    contacts: [
+      ['P1', 'NO1', 'NC1'],
+      ['P2', 'NO2', 'NC2'],
+    ],
+    volts: KS2E_COIL_VOLTS,
+  },
+};
+
+/** The coil of a relay part, or null for a part that is not a relay. */
+export function relayCoilOf(metadataId: string): RelayCoil | null {
+  return RELAY_COILS[metadataId] ?? null;
+}
+
 /**
  * The two switch models of a relay contact set for a coil of `coilV`, named by
  * that voltage: NO conducts while the switch is on, NC is the same switch with
@@ -1301,8 +1347,8 @@ const MAPPERS: Record<string, Mapper> = {
     if (!cp || !cn || !com) return null;
     const coilR = Number(comp.properties.coil_resistance ?? 70);
     const coilV = Number(comp.properties.coil_voltage ?? 5);
-    const threshold = coilV * 0.6; // drop-in at 60% of nominal
-    const hysteresis = coilV * 0.15;
+    const threshold = coilV * RELAY_SW_VT;
+    const hysteresis = coilV * RELAY_SW_VH;
     const includeFlyback = comp.properties.include_flyback !== false;
     // A relay coil is a wire-wound inductor: R (of the copper) in SERIES
     // with ideal L. Modelling R and L in parallel would make the coil a DC
@@ -1351,7 +1397,7 @@ const MAPPERS: Record<string, Mapper> = {
     const c1 = netLookup('COIL1');
     const c2 = netLookup('COIL2');
     if (!c1 || !c2) return null;
-    const coilV = 5;
+    const coilV = KS2E_COIL_VOLTS;
     const coilMid = `${comp.id}_coilmid`;
     const ctrl = `${comp.id}_coilv`;
     const cards = [
@@ -1359,7 +1405,7 @@ const MAPPERS: Record<string, Mapper> = {
       `L_${comp.id}_coil ${coilMid} ${c2} 20m`,
       `B_${comp.id}_coilv ${ctrl} 0 V = abs(V(${c1}) - V(${c2}))`,
     ];
-    const ks2e = relaySwitchModels('KS2E', coilV, coilV * 0.6, coilV * 0.15);
+    const ks2e = relaySwitchModels('KS2E', coilV, coilV * RELAY_SW_VT, coilV * RELAY_SW_VH);
     let contacts = 0;
     for (const pole of ['1', '2']) {
       const com = netLookup(`P${pole}`);
