@@ -3770,6 +3770,7 @@ class ESPIDFCompiler:
         allowed_libraries: set[str] | None = None,
         owner_id: str | None = None,
         pure_idf: bool = False,
+        custom_wifi_ssids: list[str] | None = None,
     ) -> dict:
         """
         Compile Arduino sketch using ESP-IDF.

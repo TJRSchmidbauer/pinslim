@@ -595,6 +595,7 @@ async def _compile_job(
     files: list[dict[str, str]],
     user_id: str | None,
     scope: tuple[set[str] | None, str | None] | None = None,
+    gallery: dict | None = None,
 ) -> None:
     """Background worker: acquire global semaphore + per-target lock, run the
     compile, store result in COMPILE_JOBS.
