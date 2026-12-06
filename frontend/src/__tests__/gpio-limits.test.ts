@@ -22,8 +22,8 @@ const wire = (id: string, a: [string, string], b: [string, string]): BuildNetlis
   id, start: { componentId: a[0], pinName: a[1] }, end: { componentId: b[0], pinName: b[1] },
 });
 
-async function solve(input: BuildNetlistInput) {
-  const built = buildNetlist({ ...input, analysis: { kind: 'op' } } as BuildNetlistInput);
+async function solve(input: Omit<BuildNetlistInput, 'analysis'>) {
+  const built = buildNetlist({ ...input, analysis: { kind: 'op' } });
   const r = await runNetlist(built.netlist);
   const nodeVoltages: Record<string, number> = {};
   for (const net of new Set(built.pinNetMap.values())) {
@@ -45,7 +45,7 @@ describe('gpioLimitsFor', () => {
 
 describe('pin current', () => {
   it('flags a Uno pin 13 HIGH into 100 ohm (50 mA) as past the absolute maximum', { timeout: 60_000 }, async () => {
-    const input: BuildNetlistInput = {
+    const input: Omit<BuildNetlistInput, 'analysis'> = {
       components: [{ id: 'r1', metadataId: 'resistor', properties: { value: '100' } }],
       wires: [wire('w1', ['uno', '13'], ['r1', '1']), wire('w2', ['r1', '2'], ['uno', 'GND'])],
       boards: [board('uno', 'arduino-uno', { '13': { type: 'digital', v: 5 } })],
@@ -60,7 +60,7 @@ describe('pin current', () => {
 
   it('warns between the rated current and the absolute maximum, and is quiet below it', { timeout: 60_000 }, async () => {
     const run = async (ohms: string) => {
-      const input: BuildNetlistInput = {
+      const input: Omit<BuildNetlistInput, 'analysis'> = {
         components: [{ id: 'r1', metadataId: 'resistor', properties: { value: ohms } }],
         wires: [wire('w1', ['uno', '13'], ['r1', '1']), wire('w2', ['r1', '2'], ['uno', 'GND'])],
         boards: [board('uno', 'arduino-uno', { '13': { type: 'digital', v: 5 } })],
@@ -77,7 +77,7 @@ describe('pin current', () => {
 
 describe('over-voltage', () => {
   it('flags an ESP32 input wired to a 5 V source', { timeout: 60_000 }, async () => {
-    const input: BuildNetlistInput = {
+    const input: Omit<BuildNetlistInput, 'analysis'> = {
       components: [{ id: 'src', metadataId: 'signal-generator', properties: { waveform: 'dc', offset: 5, amplitude: 0, frequency: 1 } }],
       wires: [wire('w1', ['src', 'SIG'], ['esp32', 'D4']), wire('w2', ['src', 'GND'], ['esp32', 'GND'])],
       boards: [board('esp32', 'esp32', { D4: { type: 'input' } })],
