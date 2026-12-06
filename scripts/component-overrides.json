@@ -2703,5 +2703,29 @@
       "input"
     ],
     "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" fill=\"#1a2332\" rx=\"4\"/>\n    <rect x=\"12\" y=\"38\" width=\"40\" height=\"18\" rx=\"2\" fill=\"#1f6f43\" stroke=\"#2d8f5a\" stroke-width=\"0.6\"/>\n    <rect x=\"17\" y=\"54\" width=\"2.5\" height=\"6\" fill=\"#d8b24a\"/>\n    <rect x=\"24\" y=\"54\" width=\"2.5\" height=\"6\" fill=\"#d8b24a\"/>\n    <rect x=\"31\" y=\"54\" width=\"2.5\" height=\"6\" fill=\"#d8b24a\"/>\n    <rect x=\"38\" y=\"54\" width=\"2.5\" height=\"6\" fill=\"#d8b24a\"/>\n    <rect x=\"45\" y=\"54\" width=\"2.5\" height=\"6\" fill=\"#d8b24a\"/>\n    <circle cx=\"32\" cy=\"24\" r=\"15\" fill=\"#9aa3ad\" stroke=\"#6b7280\" stroke-width=\"1\"/>\n    <circle cx=\"32\" cy=\"24\" r=\"10\" fill=\"#c7cdd4\"/>\n    <rect x=\"31\" y=\"11\" width=\"2\" height=\"8\" rx=\"1\" fill=\"#475569\"/>\n    <path d=\"M 45 14 A 16 16 0 0 1 49 27\" fill=\"none\" stroke=\"#4ade80\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <path d=\"M 49 27 l -4 -1 l 2 -4 z\" fill=\"#4ade80\"/></svg>"
+  },
+  "photoresistor-sensor": {
+    "properties": {
+      "rl10": {
+        "name": "rl10",
+        "type": "number",
+        "defaultValue": 15,
+        "control": "number",
+        "min": 0.1,
+        "description": "LDR resistance at 10 lux, kOhm (GL5528: 10-20; Wokwi default: 50)"
+      },
+      "gamma": {
+        "name": "gamma",
+        "type": "number",
+        "defaultValue": 0.6,
+        "control": "number",
+        "min": 0.1,
+        "description": "LDR slope: log(R) per log(lux) (GL5528: 0.6; Wokwi default: 0.7)"
+      }
+    },
+    "defaultValues": {
+      "rl10": 15,
+      "gamma": 0.6
+    }
   }
 }
