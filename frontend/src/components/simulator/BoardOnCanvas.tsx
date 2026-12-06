@@ -15,7 +15,7 @@ import { RaspberryPi4 } from '../velxio-components/RaspberryPi4';
 import { RaspberryPi5 } from '../velxio-components/RaspberryPi5';
 import { Esp32 } from '../velxio-components/Esp32';
 import { Attiny85 } from '../velxio-components/Attiny85';
-import { PiPicoW } from '../velxio-components/PiPicoW';
+import { PiPico, PiPicoW } from '../velxio-components/PiPicoW';
 import {
   Stm32BluePill,
   Stm32BlackPill,
@@ -170,6 +170,7 @@ export const BoardOnCanvas = ({
       // labeled GP0..GP28, 3V3, VBUS, etc. — matching the FQBN
       // (rp2040:rp2040:rpipico) and every Pi-Pico sketch's #defines.
       case 'raspberry-pi-pico':
+        return <PiPico id={id} x={x} y={y} />;
       case 'pi-pico-w':
         return <PiPicoW id={id} x={x} y={y} />;
       // Zero/1/2 share the Pi-3's 40-pin board art (their canvas identity is

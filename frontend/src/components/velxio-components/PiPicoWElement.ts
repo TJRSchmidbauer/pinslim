@@ -4,7 +4,10 @@
  * Dimensions: 20.9 mm × 52.75 mm → 105 × 264 px (× 5 px/mm)
  */
 
-const piPicoWSvgUrl = '/boards/pi-pico-w.svg';
+const PICO_ART = {
+  'pico-w': { src: '/boards/pi-pico-w.svg', alt: 'Raspberry Pi Pico W' },
+  pico: { src: '/boards/pi-pico.svg', alt: 'Raspberry Pi Pico' },
+} as const;
 
 // Pi Pico W pins: 1.6 mm → x=8 (left), 19.3 mm → x=97 (right)
 const PINS_PI_PICO_W = [
@@ -62,6 +65,11 @@ const PINS_PI_PICO_W = [
 ];
 
 class PiPicoWElement extends HTMLElement {
+  /** Which board this element draws (the subclass below draws the plain Pico). */
+  protected get art(): (typeof PICO_ART)[keyof typeof PICO_ART] {
+    return PICO_ART['pico-w'];
+  }
+
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
@@ -83,16 +91,26 @@ class PiPicoWElement extends HTMLElement {
         img   { display: block; }
       </style>
       <img
-        src="${piPicoWSvgUrl}"
+        src="${this.art.src}"
         width="105"
         height="264"
         draggable="false"
-        alt="Raspberry Pi Pico W"
+        alt="${this.art.alt}"
       />
     `;
   }
 }
 
+/** The Pico: same pads as the Pico W, its own picture (no wireless module). */
+class PiPicoElement extends PiPicoWElement {
+  protected override get art(): (typeof PICO_ART)[keyof typeof PICO_ART] {
+    return PICO_ART.pico;
+  }
+}
+
 if (!customElements.get('velxio-pi-pico-w')) {
   customElements.define('velxio-pi-pico-w', PiPicoWElement);
+}
+if (!customElements.get('velxio-pi-pico')) {
+  customElements.define('velxio-pi-pico', PiPicoElement);
 }
