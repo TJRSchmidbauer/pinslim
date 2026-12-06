@@ -11,12 +11,18 @@
  *
  * Pure: the runtime monitor (parts/runtimeBurnout) feeds in each solve.
  *
- * Limits are the usual datasheet figures for the chip families, rounded:
+ * Limits, looked up in the datasheets:
  *   - ATmega328P / ATtiny85: 20 mA is where the output levels are specified,
  *     40 mA is the absolute maximum per I/O pin, 200 mA through VCC / GND.
- *   - ESP32 family: 20 mA is the figure to stay at, 40 mA the absolute maximum.
- *   - RP2040: the pad drives up to 12 mA at its strongest setting.
- *   - Input voltage: 3.3 V chips tolerate about VDD + 0.3 V, so 3.6 V.
+ *   - ESP32: Espressif lists 40 mA typical source current per pin at the
+ *     strongest drive setting (DC characteristics, Table 5-3), and the
+ *     default drive setting (about 20 mA) is the figure to stay at. The
+ *     datasheet gives no absolute maximum per pin (only 1200 mA for all
+ *     pins together), so 40 mA is the limit used. Input: VIH up to VDD + 0.3 V,
+ *     so 3.6 V at 3.3 V.
+ *   - RP2040: the pad drives 2, 4 (reset default), 8 or 12 mA; 12 mA is the
+ *     strongest setting. Absolute maximum voltage at a pin is IOVDD + 0.5 V,
+ *     so 3.8 V at 3.3 V (datasheet 5.2.3.1).
  * A board kind without an entry is not checked.
  */
 import type { BoardKind } from '../../types/board';
@@ -38,7 +44,7 @@ export interface GpioLimits {
 const AVR: GpioLimits = { chip: 'ATmega328P', ratedA: 0.02, absMaxA: 0.04, supplyMaxA: 0.2, maxInputV: 5.5 };
 const ATTINY: GpioLimits = { chip: 'ATtiny85', ratedA: 0.02, absMaxA: 0.04, supplyMaxA: 0.2, maxInputV: 5.5 };
 const ESP32: GpioLimits = { chip: 'ESP32', ratedA: 0.02, absMaxA: 0.04, maxInputV: 3.6 };
-const RP2040: GpioLimits = { chip: 'RP2040', ratedA: 0.012, maxInputV: 3.6 };
+const RP2040: GpioLimits = { chip: 'RP2040', ratedA: 0.012, maxInputV: 3.8 };
 
 export function gpioLimitsFor(boardKind: string): GpioLimits | undefined {
   if (boardKind === 'attiny85') return ATTINY;

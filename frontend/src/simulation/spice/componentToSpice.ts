@@ -250,7 +250,7 @@ const MAPPERS: Record<string, Mapper> = {
     const e = netLookup('E');
     if (!c || !b || !e) return null;
     return {
-      cards: [`Q_${comp.id} ${c} ${b} ${e} Q2N2222`],
+      cards: [`V_${comp.id}_isense ${c} ${comp.id}_ci DC 0`, `Q_${comp.id} ${comp.id}_ci ${b} ${e} Q2N2222`],
       modelsUsed: new Set([
         '.model Q2N2222 NPN(IS=1E-14 VAF=100 BF=200 IKF=0.3 XTB=1.5 BR=3 CJC=8E-12 CJE=25E-12 TR=100E-9 TF=400E-12 ITF=1 VTF=2 XTF=3 RB=10 RC=.3 RE=.2)',
       ]),
@@ -262,7 +262,7 @@ const MAPPERS: Record<string, Mapper> = {
     const e = netLookup('E');
     if (!c || !b || !e) return null;
     return {
-      cards: [`Q_${comp.id} ${c} ${b} ${e} QBC547`],
+      cards: [`V_${comp.id}_isense ${c} ${comp.id}_ci DC 0`, `Q_${comp.id} ${comp.id}_ci ${b} ${e} QBC547`],
       modelsUsed: new Set([
         '.model QBC547 NPN(IS=2.39E-14 NF=1.008 ISE=3.545E-15 NE=1.541 BF=294.3 IKF=0.1357 VAF=63.2 NR=1.004 ISC=6.272E-14 NC=1.243 BR=7.946 IKR=0.1144 VAR=25.9 RB=1 IRB=1u RBM=1 RE=0.4683 RC=0.85 XTB=0 EG=1.11 XTI=3 CJE=1.358E-11 VJE=0.65 MJE=0.3279 TF=4.391E-10 XTF=120 VTF=2.643 ITF=0.7495 CJC=3.728E-12 VJC=0.3997 MJC=0.2955 XCJC=0.6193 TR=1E-32)',
       ]),
@@ -274,7 +274,7 @@ const MAPPERS: Record<string, Mapper> = {
     const e = netLookup('E');
     if (!c || !b || !e) return null;
     return {
-      cards: [`Q_${comp.id} ${c} ${b} ${e} Q2N3055`],
+      cards: [`V_${comp.id}_isense ${c} ${comp.id}_ci DC 0`, `Q_${comp.id} ${comp.id}_ci ${b} ${e} Q2N3055`],
       modelsUsed: new Set([
         '.model Q2N3055 NPN(BF=73 BR=2.66 RB=.81 RC=.0856 RE=.000856 CJC=1000P PC=.75 MC=.33 TR=.5703U IS=2.37E-8 CJE=415P PE=.75 ME=.5 TF=99.52N NE=1.26 IK=1)',
       ]),
@@ -288,7 +288,7 @@ const MAPPERS: Record<string, Mapper> = {
     const e = netLookup('E');
     if (!c || !b || !e) return null;
     return {
-      cards: [`Q_${comp.id} ${c} ${b} ${e} Q2N3906`],
+      cards: [`V_${comp.id}_isense ${c} ${comp.id}_ci DC 0`, `Q_${comp.id} ${comp.id}_ci ${b} ${e} Q2N3906`],
       modelsUsed: new Set([
         '.model Q2N3906 PNP(IS=1E-14 VAF=100 BF=200 IKF=0.4 XTB=1.5 BR=4 CJC=4.5E-12 CJE=10E-12 RB=20 RC=0.1 RE=0.1 TR=250E-9 TF=350E-12 ITF=1 VTF=2 XTF=3)',
       ]),
@@ -300,7 +300,7 @@ const MAPPERS: Record<string, Mapper> = {
     const e = netLookup('E');
     if (!c || !b || !e) return null;
     return {
-      cards: [`Q_${comp.id} ${c} ${b} ${e} QBC557`],
+      cards: [`V_${comp.id}_isense ${c} ${comp.id}_ci DC 0`, `Q_${comp.id} ${comp.id}_ci ${b} ${e} QBC557`],
       modelsUsed: new Set([
         '.model QBC557 PNP(IS=3.83E-14 NF=1.008 ISE=1.22E-14 NE=1.528 BF=344.4 IKF=0.08039 VAF=21.11 NR=1.005 ISC=2.85E-13 NC=1.28 BR=14.84 IKR=0.047 VAR=32.02 RB=1 IRB=1u RBM=1 RE=0.6202 RC=0.5713 XTB=0 EG=1.11 XTI=3 CJE=1.23E-11 VJE=0.6106 MJE=0.378 TF=5.60E-10 XTF=3.414 VTF=5.23 ITF=0.1483 CJC=1.08E-11 VJC=0.1022 MJC=0.3563 XCJC=0.6288 TR=1E-32)',
       ]),
@@ -331,7 +331,7 @@ const MAPPERS: Record<string, Mapper> = {
     const s = netLookup('S');
     if (!d || !g || !s) return null;
     return {
-      cards: [`M_${comp.id} ${d} ${g} ${s} M2N7000`],
+      cards: [`V_${comp.id}_isense ${d} ${comp.id}_di DC 0`, `M_${comp.id} ${comp.id}_di ${g} ${s} M2N7000`],
       modelsUsed: new Set([
         '.model M2N7000 VDMOS(Rg=3 Vto=1.6 Rd=0 Rs=.75 Rb=.14 Kp=.17 mtriode=1.25 Cgdmax=80p Cgdmin=12p Cgs=50p Cjo=50p Is=.04p BV=60 Vds=60 Ron=2 Qg=1.5n)',
       ]),
@@ -343,7 +343,7 @@ const MAPPERS: Record<string, Mapper> = {
     const s = netLookup('S');
     if (!d || !g || !s) return null;
     return {
-      cards: [`M_${comp.id} ${d} ${g} ${s} MIRF540`],
+      cards: [`V_${comp.id}_isense ${d} ${comp.id}_di DC 0`, `M_${comp.id} ${comp.id}_di ${g} ${s} MIRF540`],
       modelsUsed: new Set([
         // Substitute: LTSpice ships IRF530 (same TO-220, 100 V, slightly
         // smaller die). Close enough for the canvas.
@@ -359,7 +359,7 @@ const MAPPERS: Record<string, Mapper> = {
     const s = netLookup('S');
     if (!d || !g || !s) return null;
     return {
-      cards: [`M_${comp.id} ${d} ${g} ${s} MIRF9540`],
+      cards: [`V_${comp.id}_isense ${d} ${comp.id}_di DC 0`, `M_${comp.id} ${comp.id}_di ${g} ${s} MIRF9540`],
       modelsUsed: new Set([
         // Substitute: LTSpice ships IRF9640. 200 V vs IRF9540's 100 V, but
         // identical pin-out and similar Vto; BV gives it the IRF9540's own
@@ -377,7 +377,7 @@ const MAPPERS: Record<string, Mapper> = {
     const s = netLookup('S');
     if (!d || !g || !s) return null;
     return {
-      cards: [`M_${comp.id} ${d} ${g} ${s} ${s} MFQP27P06 L=2u W=500u`],
+      cards: [`V_${comp.id}_isense ${d} ${comp.id}_di DC 0`, `M_${comp.id} ${comp.id}_di ${g} ${s} ${s} MFQP27P06 L=2u W=500u`],
       modelsUsed: new Set(['.model MFQP27P06 PMOS(Level=1 Vto=-2.5 Kp=50u Lambda=0.01)']),
     };
   },

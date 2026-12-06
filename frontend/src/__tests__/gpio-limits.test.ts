@@ -39,6 +39,7 @@ describe('gpioLimitsFor', () => {
     expect(gpioLimitsFor('arduino-uno')?.absMaxA).toBe(0.04);
     expect(gpioLimitsFor('esp32')?.maxInputV).toBe(3.6);
     expect(gpioLimitsFor('raspberry-pi-pico')?.ratedA).toBe(0.012);
+    expect(gpioLimitsFor('raspberry-pi-pico')?.maxInputV).toBe(3.8);
     expect(gpioLimitsFor('stm32-bluepill')).toBeUndefined();
   });
 });

@@ -22,6 +22,7 @@ import { useElectricalStore } from '../../store/useElectricalStore';
 import { useSimulatorStore } from '../../store/useSimulatorStore';
 import { parseValueWithUnits } from '../spice/valueParser';
 import { gpioOverVoltageFindings, pinCurrentFindings } from '../verify/gpioLimits';
+import { transistorFindings } from '../verify/transistorLimits';
 
 // ── Tuning ────────────────────────────────────────────────────────────────
 /** Sustained over-limit time before destruction (the "thermal" delay), ms. */
@@ -146,26 +147,37 @@ function emitFault(id: string, message: string): void {
   }
 }
 
-/** GPIO current and over-voltage: reported once per pin and run, nothing is burnt. */
-function checkGpio(): void {
+/** GPIO and transistor limits: reported once per part and run, nothing is burnt. */
+function checkLimits(): void {
   const sim = useSimulatorStore.getState();
   const { nodeVoltages, branchCurrents, pinNetMap } = useElectricalStore.getState();
   const boards = sim.boards.map((b) => ({ id: b.id, boardKind: String(b.boardKind) }));
-  const findings = [
+  const findings: Array<{ id: string; key: string; kind: string; severity: string; message: string; tag: string }> = [];
+  for (const f of [
     ...pinCurrentFindings(boards, branchCurrents, pinNetMap),
     ...gpioOverVoltageFindings(boards, nodeVoltages, pinNetMap),
-  ];
+  ]) {
+    findings.push({
+      id: f.boardId, key: `${f.boardId}:${f.pinName ?? '*'}:${f.kind}:${f.severity}`,
+      kind: 'gpio-limit', severity: f.severity, message: f.message, tag: 'gpio',
+    });
+  }
+  for (const f of transistorFindings(sim.components as ComponentLike[], nodeVoltages, branchCurrents, pinNetMap)) {
+    findings.push({
+      id: f.componentId, key: `${f.componentId}:${f.kind}:${f.severity}`,
+      kind: 'transistor-limit', severity: f.severity, message: f.message, tag: 'transistor',
+    });
+  }
   for (const f of findings) {
-    const key = `${f.boardId}:${f.pinName ?? '*'}:${f.kind}:${f.severity}`;
-    if (reportedGpio.has(key)) continue;
-    reportedGpio.add(key);
+    if (reportedGpio.has(f.key)) continue;
+    reportedGpio.add(f.key);
     // eslint-disable-next-line no-console
-    console.warn(`[gpio] ${f.message}`);
+    console.warn(`[${f.tag}] ${f.message}`);
     if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
       try {
         window.dispatchEvent(
           new CustomEvent('velxio-circuit-fault', {
-            detail: { componentId: f.boardId, kind: 'gpio-limit', severity: f.severity, message: f.message },
+            detail: { componentId: f.id, kind: f.kind, severity: f.severity, message: f.message },
           }),
         );
       } catch {
@@ -179,7 +191,7 @@ function check(): void {
   const sim = useSimulatorStore.getState();
   const { nodeVoltages, pinNetMap } = useElectricalStore.getState();
   const now = Date.now();
-  checkGpio();
+  checkLimits();
   for (const comp of sim.components) {
     if (sim.burntComponents.has(comp.id)) continue;
     const stress = componentStress(comp as ComponentLike, nodeVoltages, pinNetMap);
