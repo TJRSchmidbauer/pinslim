@@ -226,7 +226,7 @@
       "tagName": "wokwi-mosfet-2n7000",
       "name": "2N7000 (N-MOSFET)",
       "category": "analog",
-      "description": "Small-signal N-channel MOSFET, 60 V / 200 mA. VGS(th) 0.8-3 V, RDS(on) 1.8 \u03a9 typ at VGS 4.5 V. Switches LEDs, buzzers and small relays from a 5 V pin; from a 3.3 V pin it is only partly on (about 4 \u03a9, 0.2 A at most).",
+      "description": "Small-signal N-channel MOSFET, 60 V / 200 mA. VGS(th) 0.8-3 V, RDS(on) 1.8 Ω typ at VGS 4.5 V. Switches LEDs, buzzers and small relays from a 5 V pin; from a 3.3 V pin it is only partly on (about 4 Ω, 0.2 A at most).",
       "properties": [],
       "defaultValues": {},
       "pinCount": 3,
@@ -245,7 +245,7 @@
       "tagName": "wokwi-mosfet-irf540",
       "name": "IRF540 (N-MOSFET Power)",
       "category": "analog",
-      "description": "Power N-channel MOSFET, 100 V / 28 A, R_DS(on) \u2264 77 m\u03a9 at VGS 10 V. VGS(th) 2-4 V: it needs about 10 V on the gate to turn fully on; from a 5 V pin it carries a couple of amps at about 0.3 \u03a9, and 3.3 V leaves it off. Classic motor / solenoid driver.",
+      "description": "Power N-channel MOSFET, 100 V / 28 A, R_DS(on) ≤ 77 mΩ at VGS 10 V. VGS(th) 2-4 V: it needs about 10 V on the gate to turn fully on; from a 5 V pin it carries a couple of amps at about 0.3 Ω, and 3.3 V leaves it off. Classic motor / solenoid driver.",
       "properties": [],
       "defaultValues": {},
       "pinCount": 3,
@@ -282,7 +282,7 @@
       "tagName": "wokwi-mosfet-fqp27p06",
       "name": "FQP27P06 (P-MOSFET)",
       "category": "analog",
-      "description": "P-channel power MOSFET, -60 V / -27 A, R_DS(on) 0.055 \u03a9 typ at VGS -10 V. VGS(th) -2 to -4 V: a 5 V gate swing turns it well on (about 0.1 \u03a9), 3.3 V barely. High-side load switching.",
+      "description": "P-channel power MOSFET, -60 V / -27 A, R_DS(on) 0.055 Ω typ at VGS -10 V. VGS(th) -2 to -4 V: a 5 V gate swing turns it well on (about 0.1 Ω), 3.3 V barely. High-side load switching.",
       "properties": [],
       "defaultValues": {},
       "pinCount": 3,
@@ -714,7 +714,7 @@
       "tagName": "wokwi-diode-1n5817",
       "name": "1N5817 (Schottky 20V)",
       "category": "analog",
-      "description": "Schottky diode, 1 A / 20 V. Vf \u2264 0.45 V at 1 A (0.32 V at 0.1 A). Used in low-drop rectification and reverse-polarity protection.",
+      "description": "Schottky diode, 1 A / 20 V. Vf ≤ 0.45 V at 1 A (0.32 V at 0.1 A). Used in low-drop rectification and reverse-polarity protection.",
       "properties": [],
       "defaultValues": {},
       "pinCount": 2,
@@ -1071,7 +1071,7 @@
       "name": "Regulated Power Supply",
       "category": "analog",
       "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\">\n      <rect width=\"64\" height=\"64\" fill=\"#1a2332\" rx=\"4\"/>\n      <rect x=\"10\" y=\"14\" width=\"44\" height=\"30\" fill=\"#2a3548\" rx=\"3\" stroke=\"#4a5878\"/>\n      <text x=\"32\" y=\"30\" text-anchor=\"middle\" font-size=\"9\" font-family=\"monospace\" fill=\"#4ade80\" font-weight=\"bold\">5.00V</text>\n      <text x=\"32\" y=\"40\" text-anchor=\"middle\" font-size=\"7\" font-family=\"monospace\" fill=\"#fbbf24\">1.00A</text>\n      <circle cx=\"18\" cy=\"52\" r=\"3\" fill=\"#dc2626\"/>\n      <circle cx=\"46\" cy=\"52\" r=\"3\" fill=\"#0f172a\" stroke=\"#64748b\"/>\n      <text x=\"32\" y=\"60\" text-anchor=\"middle\" font-size=\"6\" fill=\"#9d9d9d\">PSU</text>\n    </svg>",
-      "description": "Bench DC/AC power supply with a current limit. It holds its voltage (constant voltage, about 10 m\u03a9 output resistance) until the load asks for more than the current limit, then holds the current and lets its voltage drop (constant current), like a real bench supply. DC mode for fixed rails (5V, 12V, etc.); AC mode for sine sources. Visually shares the signal-generator chassis so no new Web Component is needed. The circuit check reports a supply at its limit ('source-overload') before Run.",
+      "description": "Bench DC/AC power supply with a current limit. It holds its voltage (constant voltage, about 10 mΩ output resistance) until the load asks for more than the current limit, then holds the current and lets its voltage drop (constant current), like a real bench supply. DC mode for fixed rails (5V, 12V, etc.); AC mode for sine sources. Visually shares the signal-generator chassis so no new Web Component is needed. The circuit check reports a supply at its limit ('source-overload') before Run.",
       "properties": [
         {
           "name": "mode",
@@ -2607,6 +2607,29 @@
         "serial",
         "position",
         "tinygps"
+      ]
+    },
+    {
+      "id": "74hc595",
+      "tagName": "velxio-74hc595",
+      "name": "74HC595 Shift Register",
+      "category": "logic",
+      "description": "8-bit serial-in, parallel-out shift register with output latches (SN74HC595), for driving 8 LEDs or a 7-segment display from 3 pins. shiftOut() or SPI clocks bits in on SHCP with the data on DS; a rising edge on STCP copies them to Q0-Q7. Q7S is the serial out: wire it to the next chip's DS to chain several. OE high turns Q0-Q7 off (wire it to GND to keep them on); MR low clears the register (wire it to VCC). Power from VCC and GND.",
+      "properties": [],
+      "defaultValues": {},
+      "pinCount": 16,
+      "tags": [
+        "74hc595",
+        "595",
+        "shift register",
+        "serial to parallel",
+        "sipo",
+        "output expander",
+        "shiftout",
+        "ic",
+        "74hc",
+        "dip16",
+        "logic"
       ]
     }
   ],
