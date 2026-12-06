@@ -220,7 +220,10 @@ interface EditorState {
 
   // Dirty flag — tracks whether code changed since last compilation
   codeChangedSinceLastCompile: boolean;
-  markCompiled: () => void;
+  /** Bumped on every edit of a file's content; lets a build tell whether code was typed while it ran. */
+  contentVersion: number;
+  /** Clears the dirty flag. With `atVersion` (the contentVersion when the build started) it stays up if code changed since. */
+  markCompiled: (atVersion?: number) => void;
 
   // Legacy compat — sets content of the active file
   setCode: (code: string) => void;
@@ -249,7 +252,13 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   openGroupFileIds: { [DEFAULT_GROUP_ID]: [MAIN_ID] },
 
   codeChangedSinceLastCompile: true,
-  markCompiled: () => set({ codeChangedSinceLastCompile: false }),
+  contentVersion: 0,
+  markCompiled: (atVersion?: number) =>
+    set((s) =>
+      atVersion !== undefined && atVersion !== s.contentVersion
+        ? {}
+        : { codeChangedSinceLastCompile: false },
+    ),
 
   // ── Folder operations (operate on active group) ─────────────────────────
 
@@ -370,6 +379,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         files: s.files.map(mapper),
         fileGroups: { ...s.fileGroups, [groupId]: (s.fileGroups[groupId] ?? []).map(mapper) },
         codeChangedSinceLastCompile: true,
+        contentVersion: s.contentVersion + 1,
       };
     });
   },

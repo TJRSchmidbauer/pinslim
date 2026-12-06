@@ -421,6 +421,9 @@ export const EditorToolbar = ({
   );
 
   const handleCompile = async () => {
+    // Code typed while the build runs must keep "changed since last compile" up,
+    // or the next Run would start the old program without building again.
+    const versionAtStart = useEditorStore.getState().contentVersion;
     setCompiling(true);
     setMessage(null);
     setConsoleOpen(true);
@@ -616,7 +619,7 @@ export const EditorToolbar = ({
           }
         }
         setMessage({ type: 'success', text: t('editor.toolbar.msg.compiled', 'Compiled successfully') });
-        markCompiled();
+        markCompiled(versionAtStart);
         setMissingLibHint(false);
       } else {
         const errText = result.error || result.stderr || 'Compile failed';
@@ -1017,6 +1020,7 @@ export const EditorToolbar = ({
    * Run All can use it to decide whether to proceed to start them).
    */
   const compileAllBoards = async (): Promise<{ ok: number; failed: number }> => {
+    const versionAtStart = useEditorStore.getState().contentVersion;
     const boardsList = useSimulatorStore.getState().boards;
     // Every custom-chip is a target too — Compile-All / Run-All build chips
     // (WASM + ROM) alongside boards, so the flow works for a board + chip, for
@@ -1168,7 +1172,7 @@ export const EditorToolbar = ({
       type: failed > 0 ? 'error' : 'success',
       message: `Done — ${doneParts.join('; ')}`,
     });
-    if (failed === 0) markCompiled();
+    if (failed === 0) markCompiled(versionAtStart);
     setCompileAllRunning(false);
     return { ok, failed };
   };
