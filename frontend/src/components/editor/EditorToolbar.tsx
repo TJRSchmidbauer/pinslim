@@ -264,12 +264,14 @@ export const EditorToolbar = ({
   // (on Run) opens it; this entry then lands in the already-open log.
   useEffect(() => {
     const onFault = (e: Event) => {
-      const detail = (e as CustomEvent).detail as { message?: string } | undefined;
+      const detail = (e as CustomEvent).detail as { message?: string; severity?: string } | undefined;
       if (!detail?.message) return;
       const text = detail.message;
+      // A pin loaded past its rating is a warning until it passes the absolute maximum.
+      const type = detail.severity === 'warning' ? 'warning' : 'error';
       setCompileLogs((prev) => [
         ...prev,
-        { timestamp: new Date(), type: 'error', message: text, target: CIRCUIT_CHECK_TARGET },
+        { timestamp: new Date(), type, message: text, target: CIRCUIT_CHECK_TARGET },
       ]);
     };
     window.addEventListener('velxio-circuit-fault', onFault);

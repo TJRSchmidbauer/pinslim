@@ -21,6 +21,7 @@
 import { useElectricalStore } from '../../store/useElectricalStore';
 import { useSimulatorStore } from '../../store/useSimulatorStore';
 import { parseValueWithUnits } from '../spice/valueParser';
+import { gpioOverVoltageFindings, pinCurrentFindings } from '../verify/gpioLimits';
 
 // ── Tuning ────────────────────────────────────────────────────────────────
 /** Sustained over-limit time before destruction (the "thermal" delay), ms. */
@@ -128,6 +129,8 @@ export function decideBurn(
 // ── Live monitor ────────────────────────────────────────────────────────────
 
 const overSinceByComponent = new Map<string, number>();
+/** GPIO findings already reported in this run (one console line each). */
+const reportedGpio = new Set<string>();
 
 function emitFault(id: string, message: string): void {
   // eslint-disable-next-line no-console
@@ -143,10 +146,40 @@ function emitFault(id: string, message: string): void {
   }
 }
 
+/** GPIO current and over-voltage: reported once per pin and run, nothing is burnt. */
+function checkGpio(): void {
+  const sim = useSimulatorStore.getState();
+  const { nodeVoltages, branchCurrents, pinNetMap } = useElectricalStore.getState();
+  const boards = sim.boards.map((b) => ({ id: b.id, boardKind: String(b.boardKind) }));
+  const findings = [
+    ...pinCurrentFindings(boards, branchCurrents, pinNetMap),
+    ...gpioOverVoltageFindings(boards, nodeVoltages, pinNetMap),
+  ];
+  for (const f of findings) {
+    const key = `${f.boardId}:${f.pinName ?? '*'}:${f.kind}:${f.severity}`;
+    if (reportedGpio.has(key)) continue;
+    reportedGpio.add(key);
+    // eslint-disable-next-line no-console
+    console.warn(`[gpio] ${f.message}`);
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+      try {
+        window.dispatchEvent(
+          new CustomEvent('velxio-circuit-fault', {
+            detail: { componentId: f.boardId, kind: 'gpio-limit', severity: f.severity, message: f.message },
+          }),
+        );
+      } catch {
+        /* CustomEvent unavailable — the console.warn is enough */
+      }
+    }
+  }
+}
+
 function check(): void {
   const sim = useSimulatorStore.getState();
   const { nodeVoltages, pinNetMap } = useElectricalStore.getState();
   const now = Date.now();
+  checkGpio();
   for (const comp of sim.components) {
     if (sim.burntComponents.has(comp.id)) continue;
     const stress = componentStress(comp as ComponentLike, nodeVoltages, pinNetMap);
@@ -179,6 +212,7 @@ export function installRuntimeBurnoutMonitor(): void {
     if (s.hexEpoch !== lastHexEpoch) {
       lastHexEpoch = s.hexEpoch;
       overSinceByComponent.clear();
+      reportedGpio.clear();
     }
   });
   // Re-check on every fresh solve (the store publishes a new object each solve).
