@@ -86,6 +86,31 @@ function round3(v: number): number {
 }
 
 /**
+ * The two switch models of a relay contact set for a coil of `coilV`, named by
+ * that voltage: NO conducts while the switch is on, NC is the same switch with
+ * the conductances swapped, so it conducts while the switch is off. Sharing
+ * the control and the hysteresis state makes NC exactly the complement of NO
+ * (velxio/velxio-prod#169). A name per coil voltage keeps a 5 V and a 12 V
+ * relay on one canvas from sharing one `.model` line (the first one won).
+ */
+function relaySwitchModels(
+  prefix: string,
+  coilV: number,
+  vt: number,
+  vh: number,
+): { no: string; nc: string; noCard: string; ncCard: string } {
+  const tag = String(round3(coilV)).replace('-', 'm').replace('.', 'p');
+  const no = `${prefix}_NO_${tag}`;
+  const nc = `${prefix}_NC_${tag}`;
+  return {
+    no,
+    nc,
+    noCard: `.model ${no} SW(Vt=${round3(vt)} Vh=${round3(vh)} Ron=0.05 Roff=1G)`,
+    ncCard: `.model ${nc} SW(Vt=${round3(vt)} Vh=${round3(vh)} Ron=1G Roff=0.05)`,
+  };
+}
+
+/**
  * One LM358 amplifier: the macro-model subcircuit (National's, with the local
  * changes models/lm358Subckt.ts lists). Slew rate (0.49 V/µs), GBW (about
  * 1 MHz) and the output's swing to each rail come with it, where the
@@ -1288,16 +1313,14 @@ const MAPPERS: Record<string, Mapper> = {
       `R_${comp.id}_coil ${cp} ${coilMidNet} ${coilR}`,
       `L_${comp.id}_coil ${coilMidNet} ${cn} 20m`,
     ];
+    const sw = relaySwitchModels('RELAY', coilV, threshold, hysteresis);
     if (no) {
-      // NO: closes when V_coil > Vt (normal SW behaviour)
-      cards.push(`S_${comp.id}_no ${com} ${no} ${cp} ${cn} RELAY_SW`);
+      // NO: closes when V_coil > Vt + Vh (normal SW behaviour)
+      cards.push(`S_${comp.id}_no ${com} ${no} ${cp} ${cn} ${sw.no}`);
     }
     if (nc) {
-      // NC: inverted control — B-source maps (V_coil → Vnom − V_coil) so that
-      // SW still "turns on when ctrl > Vt", but meaning is inverted.
-      const ctrlInvNet = `${comp.id}_ncctrl`;
-      cards.push(`B_${comp.id}_ncctrl ${ctrlInvNet} 0 V = ${coilV} - (V(${cp}) - V(${cn}))`);
-      cards.push(`S_${comp.id}_nc ${com} ${nc} ${ctrlInvNet} 0 RELAY_SW`);
+      // NC: the same switch on the same control, conducting while it is off.
+      cards.push(`S_${comp.id}_nc ${com} ${nc} ${cp} ${cn} ${sw.nc}`);
     }
     if (includeFlyback) {
       cards.push(`D_${comp.id}_fly ${cn} ${cp} D1N4148`);
@@ -1305,7 +1328,8 @@ const MAPPERS: Record<string, Mapper> = {
     return {
       cards,
       modelsUsed: new Set([
-        `.model RELAY_SW SW(Vt=${threshold} Vh=${hysteresis} Ron=0.05 Roff=1G)`,
+        sw.noCard,
+        sw.ncCard,
         // Must match the canonical D1N4148 in `diode-1n4148` exactly, or
         // the netlist dedupe Set will emit two `.model D1N4148` lines.
         '.model D1N4148 D(Is=2.52n Rs=.568 N=1.752 Cjo=4p M=.4 tt=20n Bv=100 Ibv=0.1u)',
@@ -1330,13 +1354,12 @@ const MAPPERS: Record<string, Mapper> = {
     const coilV = 5;
     const coilMid = `${comp.id}_coilmid`;
     const ctrl = `${comp.id}_coilv`;
-    const ctrlInv = `${comp.id}_ncctrl`;
     const cards = [
       `R_${comp.id}_coil ${c1} ${coilMid} 70`,
       `L_${comp.id}_coil ${coilMid} ${c2} 20m`,
       `B_${comp.id}_coilv ${ctrl} 0 V = abs(V(${c1}) - V(${c2}))`,
-      `B_${comp.id}_ncctrl ${ctrlInv} 0 V = ${coilV} - abs(V(${c1}) - V(${c2}))`,
     ];
+    const ks2e = relaySwitchModels('KS2E', coilV, coilV * 0.6, coilV * 0.15);
     let contacts = 0;
     for (const pole of ['1', '2']) {
       const com = netLookup(`P${pole}`);
@@ -1344,20 +1367,20 @@ const MAPPERS: Record<string, Mapper> = {
       const no = netLookup(`NO${pole}`);
       const nc = netLookup(`NC${pole}`);
       if (no) {
-        cards.push(`S_${comp.id}_no${pole} ${com} ${no} ${ctrl} 0 KS2E_SW`);
+        cards.push(`S_${comp.id}_no${pole} ${com} ${no} ${ctrl} 0 ${ks2e.no}`);
         contacts++;
       }
       if (nc) {
-        cards.push(`S_${comp.id}_nc${pole} ${com} ${nc} ${ctrlInv} 0 KS2E_SW`);
+        cards.push(`S_${comp.id}_nc${pole} ${com} ${nc} ${ctrl} 0 ${ks2e.nc}`);
         contacts++;
       }
     }
     return {
       cards,
       modelsUsed: new Set(
-        // Its own model name: `relay` writes RELAY_SW with ITS coil voltage,
+        // Its own model names: `relay` writes its models with ITS coil voltage,
         // and two different .model lines under one name break the netlist.
-        contacts ? [`.model KS2E_SW SW(Vt=${coilV * 0.6} Vh=${coilV * 0.15} Ron=0.05 Roff=1G)`] : [],
+        contacts ? [ks2e.noCard, ks2e.ncCard] : [],
       ),
     };
   },
